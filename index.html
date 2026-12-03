@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPU Lost and Found — Find it. Claim it. Return it.</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Persistent Top Navigation -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <button type="button" class="brand-btn" data-nav="home" aria-label="Go to LPU Lost and Found Home">
+        <img src="assets/logo.svg" alt="LPU Lost and Found Logo" class="brand-logo" width="42" height="42" />
+        <div class="brand-text">
+          <span class="brand-name">LPU Lost and Found</span>
+          <span class="brand-sub">Lovely Professional University</span>
+        </div>
+      </button>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-nav="home">Home</button>
+        <button type="button" class="nav-link" data-nav="finder">Report Found</button>
+        <button type="button" class="nav-link" data-nav="owner">Search Items</button>
+        <button type="button" class="nav-link" data-nav="security">
+          Security Desk
+          <span class="nav-badge" id="nav-security-badge" aria-label="Pending claims count">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="demo-pill" title="Prototype running locally with browser storage">
+          <span class="demo-dot" aria-hidden="true"></span>
+          Demo Mode
+        </span>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo" title="Restore sample campus items">
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content no-print">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <div class="container">
+        <!-- Hero Banner -->
+        <div class="hero-card">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="institution-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                </svg>
+                Lovely Professional University • Campus Initiative
+              </div>
+              <h1 id="home-title" class="hero-title">LPU Lost and Found</h1>
+              <p class="hero-tagline">Find it. Claim it. Return it.</p>
+              <p class="hero-desc">
+                Across LPU's sprawling campus, lost belongings are often scattered across security desks, unorganised boxes, and informal WhatsApp groups. This centralised platform connects <strong>finders</strong>, <strong>owners</strong>, and <strong>campus security staff</strong> through verified ownership checks and digital handover receipts.
+              </p>
+
+              <!-- Live Stats Strip -->
+              <div class="stats-grid" aria-label="Live Campus Item Statistics">
+                <div class="stat-box">
+                  <span class="stat-value" id="stat-reported">0</span>
+                  <span class="stat-label">Reported Items</span>
+                </div>
+                <div class="stat-box stat-box-teal">
+                  <span class="stat-value" id="stat-pending">0</span>
+                  <span class="stat-label">Pending Claims</span>
+                </div>
+                <div class="stat-box stat-box-navy">
+                  <span class="stat-value" id="stat-returned">0</span>
+                  <span class="stat-label">Returned Items</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- QR Desk Entry Point Card (Req 10) -->
+            <aside class="qr-card" aria-label="Campus QR Quick Entry Demo">
+              <div class="qr-card-header">
+                <span class="qr-chip">QR Quick Entry • Demo</span>
+                <span class="qr-location">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  Block 34 QR Desk
+                </span>
+              </div>
+              <button type="button" class="qr-preview-btn" id="btn-qr-preview" aria-label="Simulate scanning Block 34 QR code">
+                <img src="assets/qr-block34.svg" alt="Sample QR code for Block 34 Security Desk" class="qr-image" width="144" height="144" />
+                <span class="qr-tap-hint">Click QR to simulate scan</span>
+              </button>
+              <p class="qr-caption">
+                <strong>Block 34 Security &amp; Reception Desk</strong><br />
+                Students can scan desk posters to report found items in 12 seconds.
+              </p>
+              <button type="button" class="btn btn-teal btn-block" id="btn-scan-qr">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                  <rect x="7" y="7" width="10" height="10" rx="1" />
+                </svg>
+                Scan QR / Report Item
+              </button>
+              <p class="qr-disclaimer">Simulated classroom prototype entry point — not a live campus deployment.</p>
+            </aside>
+          </div>
+        </div>
+
+        <!-- 3 Role Navigation Cards -->
+        <div class="section-heading">
+          <h2>Choose Your Portal</h2>
+          <p>Select a role below to report a found item, verify &amp; claim your lost item, or manage security handovers.</p>
+        </div>
+
+        <div class="role-grid">
+          <article class="role-card" data-nav-card="finder">
+            <div class="role-icon role-icon-teal">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+            </div>
+            <span class="role-tag">For Finders</span>
+            <h3>Report a Found Item</h3>
+            <p>Found a student ID, wallet, or gadget on campus? Log it in under 12 seconds and get a tracked reference number.</p>
+            <button type="button" class="btn btn-primary role-action-btn" data-nav="finder">
+              Report Found Item
+              <span aria-hidden="true">→</span>
+            </button>
+          </article>
+
+          <article class="role-card" data-nav-card="owner">
+            <div class="role-icon role-icon-navy">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </div>
+            <span class="role-tag">For Owners</span>
+            <h3>Search Lost Items</h3>
+            <p>Browse found items by category or campus block, answer one hidden security detail, and generate a Claim Pass.</p>
+            <button type="button" class="btn btn-teal role-action-btn" data-nav="owner">
+              Search Lost Items
+              <span aria-hidden="true">→</span>
+            </button>
+          </article>
+
+          <article class="role-card" data-nav-card="security">
+            <div class="role-icon role-icon-amber">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <span class="role-tag">For Campus Staff</span>
+            <h3>Security Staff Dashboard</h3>
+            <p>Review incoming reports, approve or reject student claims, confirm physical handovers, and print digital receipts.</p>
+            <button type="button" class="btn btn-navy role-action-btn" data-nav="security">
+              Open Security Desk
+              <span aria-hidden="true">→</span>
+            </button>
+          </article>
+        </div>
+
+        <!-- How It Works Strip -->
+        <div class="workflow-strip">
+          <div class="workflow-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Log Found Item</strong>
+              <p>Finder submits photo, block &amp; time in ~12 seconds.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Private Verification</strong>
+              <p>Owner proves ownership using a hidden detail &amp; gets a Claim Pass.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Security Handover</strong>
+              <p>Staff approves claim, confirms pickup &amp; issues a Digital Receipt.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINDER VIEW ==================== -->
+    <section id="view-finder" class="view" aria-labelledby="finder-title" hidden>
+      <div class="container container-narrow">
+        <div class="view-topbar">
+          <button type="button" class="btn btn-ghost back-btn" data-nav="home">← Back to Home</button>
+          <span class="speed-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            Target: 12-Second Submission
+          </span>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 id="finder-title">Report a Found Item</h2>
+            <p>Log item details below. Your submission immediately updates Owner Search and the Campus Security Dashboard.</p>
+          </div>
+
+          <div id="finder-qr-banner" class="info-banner" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span><strong>Block 34 QR Desk Entry:</strong> Location has been pre-selected to Block 34 for fast reporting.</span>
+          </div>
+
+          <!-- Green Confirmation Card -->
+          <div id="finder-confirmation" class="confirmation-box" role="status" aria-live="polite" hidden>
+            <div class="confirmation-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <div class="confirmation-body">
+              <h3>Item Reported Successfully!</h3>
+              <p>Your found item has been logged and is now live in Owner Search and Security Staff Dashboard.</p>
+              <div class="ref-highlight">
+                Reference Number: <strong id="confirmed-ref">LPU-024</strong>
+              </div>
+              <div class="confirmation-actions">
+                <button type="button" class="btn btn-primary" id="btn-report-another">Report Another Item</button>
+                <button type="button" class="btn btn-teal" data-nav="owner">View in Owner Search</button>
+                <button type="button" class="btn btn-outline" data-nav="security">Open Security Desk</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="finder-form" class="form-grid" novalidate>
+            <div class="form-group">
+              <label for="finder-item-name">Item Name <span class="req">*</span></label>
+              <input type="text" id="finder-item-name" name="itemName" placeholder="e.g., Black Casio Calculator" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="finder-category">Category <span class="req">*</span></label>
+                <select id="finder-category" name="category" required>
+                  <option value="">Select category...</option>
+                  <option value="ID Card">ID Card</option>
+                  <option value="Wallet">Wallet</option>
+                  <option value="Mobile Phone">Mobile Phone</option>
+                  <option value="Earphones">Earphones</option>
+                  <option value="Water Bottle">Water Bottle</option>
+                  <option value="Keys">Keys</option>
+                  <option value="Books">Books</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="finder-location">Location Found <span class="req">*</span></label>
+                <select id="finder-location" name="location" required>
+                  <option value="">Select campus location...</option>
+                  <option value="Block 34">Block 34</option>
+                  <option value="Library">Library</option>
+                  <option value="Academic Block">Academic Block</option>
+                  <option value="Hostel">Hostel</option>
+                  <option value="Cafeteria">Cafeteria</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="finder-datetime">Date &amp; Time Found <span class="req">*</span></label>
+                <input type="datetime-local" id="finder-datetime" name="foundAt" required />
+              </div>
+
+              <div class="form-group">
+                <label for="finder-photo">Item Photo (Optional)</label>
+                <div class="upload-area" id="upload-area">
+                  <input type="file" id="finder-photo" name="photo" accept="image/*" class="file-input" />
+                  <div id="upload-placeholder" class="upload-placeholder">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span>Click to upload photo</span>
+                  </div>
+                  <div id="upload-preview-wrap" class="upload-preview-wrap" hidden>
+                    <img id="upload-preview-img" src="" alt="Uploaded item preview" class="upload-preview-img" />
+                    <button type="button" class="btn-remove-photo" id="btn-remove-photo" aria-label="Remove uploaded photo">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="finder-description">Optional Description</label>
+              <textarea id="finder-description" name="description" rows="2" placeholder="e.g., Left near the second floor water cooler or reception desk..."></textarea>
+            </div>
+
+            <details class="optional-security-box">
+              <summary>Optional: Add Private Verification Clue (Hidden from public search)</summary>
+              <div class="form-row optional-fields">
+                <div class="form-group">
+                  <label for="finder-hidden-question">Verification Question for Owner</label>
+                  <input type="text" id="finder-hidden-question" name="hiddenQuestion" placeholder="e.g., What sticker is on the back?" />
+                </div>
+                <div class="form-group">
+                  <label for="finder-hidden-answer">Secret Expected Answer</label>
+                  <input type="text" id="finder-hidden-answer" name="hiddenAnswer" placeholder="e.g., Red LPU sticker" />
+                </div>
+              </div>
+            </details>
+
+            <div class="form-error" id="finder-error" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                Submit Found Item
+              </button>
+              <button type="button" class="btn btn-ghost" data-nav="home">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OWNER VIEW ==================== -->
+    <section id="view-owner" class="view" aria-labelledby="owner-title" hidden>
+      <div class="container">
+        <div class="view-topbar">
+          <button type="button" class="btn btn-ghost back-btn" data-nav="home">← Back to Home</button>
+          <button type="button" class="btn btn-outline btn-sm" data-nav="finder">+ Report a Found Item</button>
+        </div>
+
+        <div class="page-header">
+          <div>
+            <h2 id="owner-title">Search Lost Items</h2>
+            <p>Browse found items held across LPU campus desks. Click <strong>Claim Item</strong> and verify one private detail to receive a Claim Pass.</p>
+          </div>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="owner-search" placeholder="Search by item name, reference (e.g. LPU-018), or notes..." aria-label="Search lost items" />
+          </div>
+
+          <select id="owner-filter-category" aria-label="Filter by category">
+            <option value="All">All Categories</option>
+            <option value="ID Card">ID Card</option>
+            <option value="Wallet">Wallet</option>
+            <option value="Mobile Phone">Mobile Phone</option>
+            <option value="Earphones">Earphones</option>
+            <option value="Water Bottle">Water Bottle</option>
+            <option value="Keys">Keys</option>
+            <option value="Books">Books</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <select id="owner-filter-location" aria-label="Filter by location">
+            <option value="All">All Locations</option>
+            <option value="Block 34">Block 34</option>
+            <option value="Library">Library</option>
+            <option value="Academic Block">Academic Block</option>
+            <option value="Hostel">Hostel</option>
+            <option value="Cafeteria">Cafeteria</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <select id="owner-filter-status" aria-label="Filter by status">
+            <option value="All">All Statuses</option>
+            <option value="Available">Available</option>
+            <option value="Claim Pending Verification">Claim Pending Verification</option>
+            <option value="Verified - Ready for Pickup">Verified - Ready for Pickup</option>
+            <option value="Returned">Returned</option>
+          </select>
+
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-filters">Clear</button>
+        </div>
+
+        <div class="results-meta" id="owner-results-meta">Showing 0 items</div>
+
+        <!-- Item Cards Grid -->
+        <div id="owner-items-grid" class="items-grid"></div>
+
+        <!-- Empty State -->
+        <div id="owner-empty-state" class="empty-state" hidden>
+          <div class="empty-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </div>
+          <h3>No matching found items</h3>
+          <p>Try adjusting your search keywords, category, or campus block filter.</p>
+          <button type="button" class="btn btn-primary" id="btn-empty-clear">Reset Search Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECURITY DASHBOARD VIEW ==================== -->
+    <section id="view-security" class="view" aria-labelledby="security-title" hidden>
+      <div class="container">
+        <div class="view-topbar">
+          <button type="button" class="btn btn-ghost back-btn" data-nav="home">← Back to Home</button>
+          <div class="security-desk-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            Central Campus Security Desk
+          </div>
+        </div>
+
+        <div class="page-header">
+          <div>
+            <h2 id="security-title">Security Staff Dashboard</h2>
+            <p>Review reported campus belongings, verify claimant ownership, confirm physical handovers, and generate digital return receipts.</p>
+          </div>
+        </div>
+
+        <!-- Security Tabs -->
+        <div class="security-tabs" role="tablist" aria-label="Security Dashboard Sections">
+          <button type="button" class="sec-tab active" role="tab" aria-selected="true" data-sec-tab="reported">
+            Reported Items <span class="tab-count" id="count-tab-reported">0</span>
+          </button>
+          <button type="button" class="sec-tab" role="tab" aria-selected="false" data-sec-tab="pending">
+            Pending Claims <span class="tab-count tab-count-amber" id="count-tab-pending">0</span>
+          </button>
+          <button type="button" class="sec-tab" role="tab" aria-selected="false" data-sec-tab="verified">
+            Verified Claims <span class="tab-count tab-count-teal" id="count-tab-verified">0</span>
+          </button>
+          <button type="button" class="sec-tab" role="tab" aria-selected="false" data-sec-tab="returned">
+            Returned Items <span class="tab-count tab-count-green" id="count-tab-returned">0</span>
+          </button>
+        </div>
+
+        <!-- Security Search -->
+        <div class="security-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="security-search" placeholder="Filter by reference (e.g. LPU-020), item, location, or claimant..." aria-label="Filter security records" />
+          </div>
+        </div>
+
+        <!-- Security List Container -->
+        <div id="security-list" class="security-list"></div>
+
+        <!-- Security Empty State -->
+        <div id="security-empty-state" class="empty-state" hidden>
+          <div class="empty-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h3 id="security-empty-title">No items in this section</h3>
+          <p id="security-empty-desc">Items will appear here automatically as finders submit reports and owners file claims.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div>
+        <strong>LPU Lost and Found</strong> • <span>Find it. Claim it. Return it.</span>
+      </div>
+      <div class="footer-meta">
+        Design Thinking Assignment Prototype • Lovely Professional University, Punjab • Stored locally in browser
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Claim Verification & Claim Pass Modal -->
+  <div id="modal-claim" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="claim-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-ref" id="claim-modal-ref">LPU-000</span>
+          <h3 id="claim-modal-title">Verify Ownership to Claim Item</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-claim" aria-label="Close modal">×</button>
+      </div>
+
+      <!-- Step 1: Claim Form -->
+      <form id="claim-form" class="modal-body" novalidate>
+        <div class="claim-item-summary">
+          <img id="claim-item-img" src="" alt="" class="claim-thumb" />
+          <div>
+            <strong id="claim-item-name">Item Name</strong>
+            <div class="claim-meta" id="claim-item-meta">Category • Location</div>
+          </div>
+        </div>
+
+        <div class="security-prompt-box">
+          <span class="prompt-label">Hidden Identifying Detail Required</span>
+          <p id="claim-question-text">Provide one specific identifying detail about this item.</p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="claimant-name">Your Full Name <span class="req">*</span></label>
+            <input type="text" id="claimant-name" required placeholder="e.g., Priya Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="claimant-contact">LPU Reg. No. or Phone <span class="req">*</span></label>
+            <input type="text" id="claimant-contact" required placeholder="e.g., 12204810" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="claimant-answer">Your Answer (Hidden Identifying Detail) <span class="req">*</span></label>
+          <input type="text" id="claimant-answer" required placeholder="Enter the private detail only the owner knows..." autocomplete="off" />
+        </div>
+
+        <div id="claim-error" class="form-error" role="alert" hidden></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-claim">Cancel</button>
+          <button type="submit" class="btn btn-teal">Verify &amp; Generate Claim Pass</button>
+        </div>
+      </form>
+
+      <!-- Step 2: Claim Pass Result -->
+      <div id="claim-pass-view" class="modal-body" hidden>
+        <div class="claim-pass-card">
+          <div class="pass-header">
+            <span class="pass-badge">CLAIM PASS GENERATED</span>
+            <span class="pass-id" id="pass-id">PASS-LPU-018</span>
+          </div>
+          <h4 id="pass-item-name">Black Wallet</h4>
+          <p class="pass-status-note">Status updated to: <strong>Claim Pending Verification</strong></p>
+
+          <dl class="pass-details">
+            <div><dt>Reference No.</dt><dd id="pass-ref">LPU-018</dd></div>
+            <div><dt>Claimant</dt><dd id="pass-claimant">Priya Sharma (12204810)</dd></div>
+            <div><dt>Pickup Desk</dt><dd id="pass-location">Block 34 Security Desk</dd></div>
+            <div><dt>Generated On</dt><dd id="pass-time">Today</dd></div>
+          </dl>
+
+          <div class="pass-instructions">
+            Visit the campus security desk with your <strong>LPU Student ID Card</strong> and this Claim Pass number. Security staff will review &amp; confirm handover.
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close-modal="modal-claim">Done</button>
+          <button type="button" class="btn btn-outline" id="btn-pass-to-security">View in Security Desk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Digital Receipt Modal (Printable) -->
+  <div id="modal-receipt" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receipt-title" hidden>
+    <div class="modal-card modal-card-receipt">
+      <div class="modal-header no-print">
+        <div>
+          <span class="modal-ref">Completed Handover</span>
+          <h3 id="receipt-title">Digital Return Receipt</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-receipt" aria-label="Close receipt">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="printable-receipt" class="receipt-sheet">
+          <div class="receipt-brand-row">
+            <div class="receipt-brand">
+              <img src="assets/logo.svg" alt="LPU Lost and Found" width="44" height="44" />
+              <div>
+                <div class="receipt-org">LPU Lost and Found</div>
+                <div class="receipt-uni">Lovely Professional University • Punjab, India</div>
+              </div>
+            </div>
+            <span class="receipt-status-stamp">Successfully Returned</span>
+          </div>
+
+          <div class="receipt-title-bar">
+            <span>OFFICIAL HANDOVER RECEIPT</span>
+            <span id="receipt-id">RCP-LPU-022</span>
+          </div>
+
+          <dl class="receipt-grid">
+            <div>
+              <dt>Reference Number</dt>
+              <dd id="receipt-ref">LPU-022</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd id="receipt-category">Books</dd>
+            </div>
+            <div>
+              <dt>Item Name</dt>
+              <dd id="receipt-item-name">Notebook</dd>
+            </div>
+            <div>
+              <dt>Collection Location</dt>
+              <dd id="receipt-location">Hostel Security Desk</dd>
+            </div>
+            <div>
+              <dt>Handover Date &amp; Time</dt>
+              <dd id="receipt-datetime">2026-12-03 04:15 PM</dd>
+            </div>
+            <div>
+              <dt>Returned To (Claimant)</dt>
+              <dd id="receipt-claimant">Ananya Verma (12203190)</dd>
+            </div>
+          </dl>
+
+          <div class="receipt-footer-note">
+            <span>Verified &amp; Handed Over by: <strong>LPU Campus Security Staff</strong></span>
+            <span>Centralised Campus Lost &amp; Found Registry</span>
+          </div>
+        </div>
+
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-receipt">Close</button>
+          <button type="button" class="btn btn-primary" id="btn-print-receipt">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Scan Simulation Modal -->
+  <div id="modal-qr" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-ref">Demo QR Entry Point</span>
+          <h3 id="qr-modal-title">Block 34 QR Desk Scanner</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-qr" aria-label="Close QR modal">×</button>
+      </div>
+      <div class="modal-body qr-modal-body">
+        <div class="qr-scan-frame">
+          <img src="assets/qr-block34.svg" alt="Block 34 QR Code" width="140" height="140" />
+          <div class="qr-scan-line" aria-hidden="true"></div>
+        </div>
+        <div class="qr-decoded-box">
+          <strong>QR Decoded (Simulated)</strong>
+          <p>Desk: <strong>Block 34 Security &amp; Reception Desk</strong><br />Action: Pre-fill Report Found Item form</p>
+        </div>
+        <p class="qr-modal-note">Camera access is simulated for classroom demonstration. Click below to open the Finder Form with Block 34 pre-selected.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-qr">Cancel</button>
+          <button type="button" class="btn btn-teal" id="btn-qr-proceed">Open Report Form (Block 34)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
